@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 export async function createUrl(formData) {
   const longurl = formData.get("longUrl");
   let newId = generateRandomString(5);
+  let created = false;
   try {
     const url = new URL(longurl);
     let found = true;
@@ -19,15 +20,16 @@ export async function createUrl(formData) {
       newId = generateRandomString(5);
     }
 
-    const cretedUrl = await prisma.uRL.create({
+    await prisma.uRL.create({
       data: {
         longUrl: url.href,
         urlId: newId,
       },
     });
-    const searchParams = new URLSearchParams([["id", newId]]).toString();
+    created = true;
   } catch (err) {
-    console.log(err);
+    console.error(err);
   }
-  redirect(`/done?id=${newId}`);
+  // Only show the "done" page when the short link was really saved.
+  redirect(created ? `/done?id=${newId}` : "/");
 }
